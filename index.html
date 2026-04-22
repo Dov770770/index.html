@@ -1,1 +1,328 @@
-
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TC Bids">
+<meta name="theme-color" content="#E8640A">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>TC Bid Builder</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--black:#111;--dark:#1a1a1a;--card:#222;--border:#333;--orange:#E8640A;--orange2:#ff7a1a;--white:#f5f3ef;--muted:#888;--green:#27ae60;--red:#e74c3c;}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;}
+body{background:var(--black);color:var(--white);font-family:'DM Sans',sans-serif;display:flex;flex-direction:column;}
+.hdr{background:var(--dark);border-bottom:2px solid var(--orange);padding:12px 16px;display:flex;align-items:center;gap:12px;flex-shrink:0;padding-top:max(12px,env(safe-area-inset-top));}
+.logo-box{background:var(--orange);width:40px;height:40px;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:16px;color:white;letter-spacing:1px;flex-shrink:0;border-radius:2px;}
+.hdr-text h1{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:2px;line-height:1;}
+.hdr-text p{font-size:10px;color:var(--muted);letter-spacing:1px;}
+.tabs{display:flex;background:var(--dark);border-bottom:1px solid var(--border);flex-shrink:0;}
+.tab{flex:1;padding:12px 4px;text-align:center;font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:1.5px;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;transition:all 0.2s;}
+.tab.active{color:var(--orange);border-bottom-color:var(--orange);}
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px;padding-bottom:80px;}
+.page{display:none;}.page.active{display:block;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:16px;margin-bottom:14px;}
+.ct{font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:2px;color:var(--orange);margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.ct::after{content:'';flex:1;height:1px;background:var(--border);}
+.field{margin-bottom:12px;}
+label{display:block;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:5px;font-weight:500;}
+input,select,textarea{width:100%;background:var(--black);border:1px solid var(--border);border-radius:4px;color:var(--white);font-family:'DM Sans',sans-serif;font-size:15px;padding:10px 12px;outline:none;transition:border-color 0.2s;-webkit-appearance:none;}
+input:focus,select:focus,textarea:focus{border-color:var(--orange);}
+select option{background:var(--dark);}
+textarea{resize:none;height:70px;}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.line{display:grid;gap:8px;align-items:center;margin-bottom:8px;}
+.lm{grid-template-columns:1fr 50px 70px 34px;}
+.llc{grid-template-columns:1fr 50px 66px 34px;}
+.llh{grid-template-columns:1fr 58px auto 34px;}
+.la{grid-template-columns:1fr 78px 34px;}
+.line input{font-size:13px;padding:8px 9px;}
+.rtag{font-size:11px;color:var(--muted);text-align:center;padding:8px 2px;white-space:nowrap;}
+.rm{background:none;border:1px solid var(--border);color:var(--muted);width:34px;height:36px;border-radius:4px;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;}
+.rm:active{border-color:var(--red);color:var(--red);}
+.add{background:none;border:1px dashed var(--border);color:var(--muted);width:100%;padding:9px;border-radius:4px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px;margin-top:2px;}
+.add:active{border-color:var(--orange);color:var(--orange);}
+.gg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+.gb{background:var(--black);border:1px solid var(--border);color:var(--muted);padding:11px 4px;border-radius:4px;cursor:pointer;font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:1px;text-align:center;transition:all 0.15s;}
+.gb.active{background:var(--orange);border-color:var(--orange);color:white;}
+.togr{display:flex;justify-content:space-between;align-items:center;padding:8px 0;}
+.togl .tl{font-size:14px;}.togl .ts{font-size:11px;color:var(--muted);}
+.tog{width:46px;height:26px;background:var(--border);border-radius:13px;cursor:pointer;position:relative;transition:background 0.2s;flex-shrink:0;}
+.tog.on{background:var(--orange);}
+.tog::after{content:'';position:absolute;width:20px;height:20px;background:white;border-radius:50%;top:3px;left:3px;transition:left 0.2s;}
+.tog.on::after{left:23px;}
+.res{background:var(--dark);border:1px solid var(--orange);border-radius:6px;padding:16px;margin-bottom:14px;}
+.rr{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px;}
+.rr:last-child{border:none;}
+.rr .rl{color:var(--muted);}.rr .rv{font-weight:600;}
+.rt{display:flex;justify-content:space-between;align-items:center;padding:12px 0 0;margin-top:4px;}
+.rt .rl{font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:2px;}
+.rt .rv{font-family:'Bebas Neue',sans-serif;font-size:36px;color:var(--orange);letter-spacing:1px;}
+.pill{background:var(--green);color:white;font-size:10px;font-weight:700;padding:3px 8px;border-radius:2px;letter-spacing:1px;}
+.bp{background:var(--orange);color:white;border:none;width:100%;padding:15px;font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:3px;border-radius:4px;cursor:pointer;margin-bottom:10px;}
+.bp:active{background:var(--orange2);}
+.bs{background:none;color:var(--muted);border:1px solid var(--border);width:100%;padding:13px;font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:2px;border-radius:4px;cursor:pointer;margin-bottom:10px;}
+.bs:active{border-color:var(--orange);color:var(--orange);}
+.ip{background:var(--black);border:1px solid var(--border);border-radius:4px;padding:10px 12px;font-size:12px;color:var(--muted);margin-bottom:14px;}
+.ip span{color:var(--orange);font-weight:600;}
+.bc{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:14px;margin-bottom:10px;}
+.bct{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;}
+.bn{font-weight:600;font-size:15px;}
+.ba{font-family:'Bebas Neue',sans-serif;font-size:24px;color:var(--orange);}
+.bm{font-size:11px;color:var(--muted);}
+.badge{display:inline-block;padding:2px 7px;border-radius:2px;font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-right:6px;}
+.bcon{background:#1a3a5c;color:#5ba3e0;}.bhan{background:#1a3a1a;color:#5be05b;}
+.db{background:none;border:none;color:var(--muted);font-size:13px;padding:4px 8px;cursor:pointer;border-radius:3px;}
+.db:active{color:var(--red);}
+.empty{text-align:center;padding:60px 20px;color:var(--muted);}
+.empty .ei{font-size:44px;margin-bottom:14px;}
+.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--green);color:white;padding:10px 20px;border-radius:20px;font-size:13px;font-weight:600;opacity:0;transition:all 0.3s;pointer-events:none;z-index:999;white-space:nowrap;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+<div class="hdr">
+  <div class="logo-box">T|C</div>
+  <div class="hdr-text">
+    <h1>TIMBER CRAFT</h1>
+    <p>CONSTRUCTION · ROC# 362486 · 480-960-8442</p>
+  </div>
+</div>
+<div class="tabs">
+  <div class="tab active" onclick="st('con')">🏗 BUILD</div>
+  <div class="tab" onclick="st('han')">🔧 HANDYMAN</div>
+  <div class="tab" onclick="st('his')">📋 BIDS</div>
+</div>
+<div class="scroll" id="scr">
+<div class="page active" id="page-con">
+  <div class="card">
+    <div class="ct">JOB INFO</div>
+    <div class="field"><label>Client Name</label><input type="text" id="c-cli" placeholder="Client name" autocomplete="off"></div>
+    <div class="field"><label>Project Description</label><textarea id="c-dsc" placeholder="Describe the project"></textarea></div>
+    <div class="row">
+      <div class="field"><label>Bid #</label><input type="text" id="c-num" autocomplete="off"></div>
+      <div class="field"><label>Date</label><input type="date" id="c-dt"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ct">MATERIALS</div>
+    <div id="c-mats"></div>
+    <button class="add" onclick="aM('c')">+ ADD MATERIAL</button>
+  </div>
+  <div class="card">
+    <div class="ct">LABOR</div>
+    <div id="c-labs"></div>
+    <button class="add" onclick="aL('c')">+ ADD LABOR LINE</button>
+  </div>
+  <div class="card">
+    <div class="ct">GPM TARGET</div>
+    <div class="gg">
+      <div class="gb" onclick="sG('c',30,this)">30%</div>
+      <div class="gb" onclick="sG('c',40,this)">40%</div>
+      <div class="gb active" onclick="sG('c',50,this)">50%</div>
+      <div class="gb" onclick="sG('c','x',this)">OTHER</div>
+    </div>
+    <div id="c-gc" style="display:none;margin-top:10px">
+      <label>Custom GPM %</label>
+      <input type="number" id="c-gv" placeholder="e.g. 35" min="1" max="89" oninput="ca('c')">
+    </div>
+  </div>
+  <div class="res" id="c-res" style="display:none">
+    <div class="ct" style="margin-bottom:10px">SUMMARY</div>
+    <div class="rr"><span class="rl">Materials</span><span class="rv" id="c-rm">$0</span></div>
+    <div class="rr"><span class="rl">Labor</span><span class="rv" id="c-rl">$0</span></div>
+    <div class="rr"><span class="rl">Total Cost</span><span class="rv" id="c-rc">$0</span></div>
+    <div class="rr"><span class="rl">GPM</span><span class="rv"><span class="pill" id="c-rg">50%</span></span></div>
+    <div class="rt"><span class="rl">BID PRICE</span><span class="rv" id="c-rt">$0</span></div>
+  </div>
+  <button class="bp" onclick="ca('c')">CALCULATE BID</button>
+  <button class="bs" onclick="sv('c')">💾 SAVE BID</button>
+  <button class="bs" onclick="pr('c')">🖨 PRINT / PDF</button>
+  <button class="bs" onclick="cl('c')">🗑 CLEAR FORM</button>
+</div>
+<div class="page" id="page-han">
+  <div class="ip">Fixed rates: <span>$75/hr</span> labor · <span>$95</span> service call</div>
+  <div class="card">
+    <div class="ct">JOB INFO</div>
+    <div class="field"><label>Client Name</label><input type="text" id="h-cli" placeholder="Client name" autocomplete="off"></div>
+    <div class="field"><label>Job Description</label><textarea id="h-dsc" placeholder="Describe the job"></textarea></div>
+    <div class="row">
+      <div class="field"><label>Bid #</label><input type="text" id="h-num" autocomplete="off"></div>
+      <div class="field"><label>Date</label><input type="date" id="h-dt"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ct">SERVICE CALL</div>
+    <div class="togr">
+      <div class="togl"><div class="tl">Include Trip Charge</div><div class="ts">$95 service call</div></div>
+      <div class="tog on" id="h-tog" onclick="tS()"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ct">LABOR</div>
+    <div id="h-labs"></div>
+    <button class="add" onclick="aL('h')">+ ADD LABOR LINE</button>
+  </div>
+  <div class="card">
+    <div class="ct">MATERIALS (IF ANY)</div>
+    <div id="h-mats"></div>
+    <button class="add" onclick="aM('h')">+ ADD MATERIAL</button>
+  </div>
+  <div class="card">
+    <div class="ct">ADD-ONS</div>
+    <div id="h-add"></div>
+    <button class="add" onclick="aA()">+ ADD EXTRA CHARGE</button>
+    <div style="font-size:11px;color:var(--muted);margin-top:8px">e.g. Granite drilling · Permit · Haul away</div>
+  </div>
+  <div class="card">
+    <div class="ct">GPM TARGET</div>
+    <div class="gg">
+      <div class="gb" onclick="sG('h',30,this)">30%</div>
+      <div class="gb active" onclick="sG('h',40,this)">40%</div>
+      <div class="gb" onclick="sG('h',50,this)">50%</div>
+      <div class="gb" onclick="sG('h','x',this)">OTHER</div>
+    </div>
+    <div id="h-gc" style="display:none;margin-top:10px">
+      <label>Custom GPM %</label>
+      <input type="number" id="h-gv" placeholder="e.g. 35" min="1" max="89" oninput="ca('h')">
+    </div>
+  </div>
+  <div class="res" id="h-res" style="display:none">
+    <div class="ct" style="margin-bottom:10px">SUMMARY</div>
+    <div class="rr"><span class="rl">Service Call</span><span class="rv" id="h-rs">$95</span></div>
+    <div class="rr"><span class="rl">Labor</span><span class="rv" id="h-rl">$0</span></div>
+    <div class="rr"><span class="rl">Materials</span><span class="rv" id="h-rm">$0</span></div>
+    <div class="rr"><span class="rl">Add-ons</span><span class="rv" id="h-ra">$0</span></div>
+    <div class="rr"><span class="rl">Total Cost</span><span class="rv" id="h-rc">$0</span></div>
+    <div class="rr"><span class="rl">GPM</span><span class="rv"><span class="pill" id="h-rg">40%</span></span></div>
+    <div class="rt"><span class="rl">BID PRICE</span><span class="rv" id="h-rt">$0</span></div>
+  </div>
+  <button class="bp" onclick="ca('h')">CALCULATE BID</button>
+  <button class="bs" onclick="sv('h')">💾 SAVE BID</button>
+  <button class="bs" onclick="pr('h')">🖨 PRINT / PDF</button>
+  <button class="bs" onclick="cl('h')">🗑 CLEAR FORM</button>
+</div>
+<div class="page" id="page-his">
+  <div id="his"></div>
+</div>
+</div>
+<div class="toast" id="tst"></div>
+<script>
+const S={c:{gpm:50},h:{gpm:40,svc:true},bids:JSON.parse(localStorage.getItem('tc_bids')||'[]')};
+let ctr=0;
+const uid=()=>++ctr;
+window.addEventListener('load',()=>{
+  const td=new Date().toISOString().split('T')[0];
+  ['c','h'].forEach(p=>{
+    document.getElementById(p+'-dt').value=td;
+    const n=String(S.bids.length+1).padStart(3,'0');
+    document.getElementById(p+'-num').value='2026-'+n;
+  });
+  aM('c');aM('c');aL('c');aL('h');
+  rH();
+  if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+});
+function st(t){
+  ['con','han','his'].forEach(x=>document.getElementById('page-'+x).classList.toggle('active',x===t));
+  document.querySelectorAll('.tab').forEach((el,i)=>el.classList.toggle('active',['con','han','his'][i]===t));
+  document.getElementById('scr').scrollTop=0;
+  if(t==='his') rH();
+}
+function aM(p){
+  const id=uid();const d=document.createElement('div');
+  d.className='line lm';d.id='m'+id;
+  d.innerHTML=`<input type="text" placeholder="Item" oninput="ca('${p}')"><input type="number" placeholder="Qty" min="1" value="1" oninput="ca('${p}')"><input type="number" placeholder="$ea" min="0" step="0.01" oninput="ca('${p}')"><button class="rm" onclick="rm('m${id}','${p}')">×</button>`;
+  document.getElementById(p+'-mats').appendChild(d);
+}
+function aL(p){
+  const id=uid();const d=document.createElement('div');d.id='l'+id;
+  if(p==='h'){d.className='line llh';d.innerHTML=`<input type="text" placeholder="Task" oninput="ca('h')"><input type="number" placeholder="Hrs" min="0" step="0.5" oninput="ca('h')"><div class="rtag">$75/hr</div><button class="rm" onclick="rm('l${id}','h')">×</button>`;}
+  else{d.className='line llc';d.innerHTML=`<input type="text" placeholder="Task" oninput="ca('c')"><input type="number" placeholder="Hrs" min="0" step="0.5" oninput="ca('c')"><input type="number" placeholder="$/hr" min="0" value="60" oninput="ca('c')"><button class="rm" onclick="rm('l${id}','c')">×</button>`;}
+  document.getElementById(p+'-labs').appendChild(d);
+}
+function aA(){
+  const id=uid();const d=document.createElement('div');
+  d.className='line la';d.id='a'+id;
+  d.innerHTML=`<input type="text" placeholder="Description" oninput="ca('h')"><input type="number" placeholder="$" min="0" oninput="ca('h')"><button class="rm" onclick="rm('a${id}','h')">×</button>`;
+  document.getElementById('h-add').appendChild(d);
+}
+function rm(id,p){const e=document.getElementById(id);if(e)e.remove();ca(p);}
+function tS(){S.h.svc=!S.h.svc;document.getElementById('h-tog').classList.toggle('on',S.h.svc);ca('h');}
+function sG(p,v,btn){
+  const pg=p==='c'?'page-con':'page-han';
+  document.querySelectorAll('#'+pg+' .gb').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const cd=document.getElementById(p+'-gc');
+  if(v==='x'){cd.style.display='block';S[p].gpm=parseFloat(document.getElementById(p+'-gv').value)||30;}
+  else{cd.style.display='none';S[p].gpm=v;}
+  ca(p);
+}
+function fmt(n){return '$'+(Math.round(n*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function r5(n){return Math.ceil(n/5)*5;}
+function ca(p){
+  let mat=0,lab=0,svc=0,addon=0;
+  document.querySelectorAll('#'+p+'-mats .line').forEach(r=>{const i=r.querySelectorAll('input');mat+=(parseFloat(i[1]?.value)||1)*(parseFloat(i[2]?.value)||0);});
+  document.querySelectorAll('#'+p+'-labs .line').forEach(r=>{const i=r.querySelectorAll('input');const hrs=parseFloat(i[1]?.value)||0;const rate=p==='h'?75:(parseFloat(i[2]?.value)||60);lab+=hrs*rate;});
+  if(p==='h'){svc=S.h.svc?95:0;document.querySelectorAll('#h-add .line').forEach(r=>{const i=r.querySelectorAll('input');addon+=parseFloat(i[1]?.value)||0;});}
+  const cost=mat+lab+svc+addon;const gpm=S[p].gpm;const bid=r5(cost/(1-gpm/100));
+  document.getElementById(p+'-res').style.display='block';
+  if(p==='c'){document.getElementById('c-rm').textContent=fmt(mat);document.getElementById('c-rl').textContent=fmt(lab);document.getElementById('c-rc').textContent=fmt(cost);document.getElementById('c-rg').textContent=gpm+'%';document.getElementById('c-rt').textContent=fmt(bid);}
+  else{document.getElementById('h-rs').textContent=fmt(svc);document.getElementById('h-rl').textContent=fmt(lab);document.getElementById('h-rm').textContent=fmt(mat);document.getElementById('h-ra').textContent=fmt(addon);document.getElementById('h-rc').textContent=fmt(cost);document.getElementById('h-rg').textContent=gpm+'%';document.getElementById('h-rt').textContent=fmt(bid);}
+  return{mat,lab,svc,addon,cost,bid,gpm};
+}
+function sv(p){
+  const d=ca(p);if(!d||d.bid<=0){tst('Enter job details first','#e74c3c');return;}
+  const client=document.getElementById(p+'-cli').value||'Unknown';
+  const desc=document.getElementById(p+'-dsc').value||'';
+  const bidnum=document.getElementById(p+'-num').value;
+  const date=document.getElementById(p+'-dt').value;
+  S.bids.unshift({id:Date.now(),type:p==='c'?'construction':'handyman',client,desc,bidnum,date,mat:d.mat,lab:d.lab,cost:d.cost,bid:d.bid,gpm:d.gpm});
+  localStorage.setItem('tc_bids',JSON.stringify(S.bids));
+  tst('Saved — '+fmt(d.bid));
+  const n=String(S.bids.length+1).padStart(3,'0');
+  document.getElementById(p+'-num').value='2026-'+n;
+}
+function tst(msg,color='#27ae60'){
+  const t=document.getElementById('tst');t.textContent=msg;t.style.background=color;
+  t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);
+}
+function cl(p){
+  if(!confirm('Clear form?'))return;
+  ['cli','dsc','mats','labs'].forEach(x=>{const el=document.getElementById(p+'-'+x);if(el){if(x==='mats'||x==='labs')el.innerHTML='';else el.value='';}});
+  if(p==='h') document.getElementById('h-add').innerHTML='';
+  document.getElementById(p+'-res').style.display='none';
+  aM(p);aL(p);
+}
+function rH(){
+  const c=document.getElementById('his');
+  if(!S.bids.length){c.innerHTML='<div class="empty"><div class="ei">📋</div><p>No saved bids yet.<br>Calculate and save a bid<br>to see it here.</p></div>';return;}
+  c.innerHTML=S.bids.map(b=>`<div class="bc"><div class="bct"><div><div class="bn">${b.client}</div><div style="margin-top:4px"><span class="badge ${b.type==='construction'?'bcon':'bhan'}">${b.type}</span><span style="font-size:10px;color:var(--muted)">#${b.bidnum} · ${b.date}</span></div></div><div style="text-align:right"><div class="ba">${fmt(b.bid)}</div><div style="font-size:10px;color:var(--muted)">${b.gpm}% GPM</div></div></div><div class="bm" style="margin-bottom:8px">${b.desc||''}</div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="db" onclick="dB(${b.id})">🗑 Delete</button></div></div>`).join('');
+}
+function dB(id){
+  if(!confirm('Delete bid?'))return;
+  S.bids=S.bids.filter(b=>b.id!==id);
+  localStorage.setItem('tc_bids',JSON.stringify(S.bids));
+  rH();
+}
+function pr(p){
+  const d=ca(p);if(!d||d.bid<=0){tst('Calculate bid first','#e74c3c');return;}
+  const client=document.getElementById(p+'-cli').value||'Client';
+  const desc=document.getElementById(p+'-dsc').value||'';
+  const bidnum=document.getElementById(p+'-num').value;
+  const date=document.getElementById(p+'-dt').value;
+  let rows='';
+  document.querySelectorAll('#'+p+'-mats .line').forEach(r=>{const i=r.querySelectorAll('input');const nm=i[0]?.value,qty=i[1]?.value||1,price=parseFloat(i[2]?.value)||0;if(nm&&price>0)rows+=`<tr><td>${nm}</td><td style="text-align:center">${qty}</td><td style="text-align:right">${fmt(qty*price)}</td></tr>`;});
+  let lrows='';
+  document.querySelectorAll('#'+p+'-labs .line').forEach(r=>{const i=r.querySelectorAll('input');const nm=i[0]?.value,hrs=parseFloat(i[1]?.value)||0,rate=p==='h'?75:(parseFloat(i[2]?.value)||60);if(nm&&hrs>0)lrows+=`<tr><td>${nm}</td><td style="text-align:center">${hrs} hrs @ $${rate}/hr</td><td style="text-align:right">${fmt(hrs*rate)}</td></tr>`;});
+  let arows='';
+  if(p==='h'){if(S.h.svc)arows+=`<tr><td>Service Call / Trip Charge</td><td></td><td style="text-align:right">$95.00</td></tr>`;document.querySelectorAll('#h-add .line').forEach(r=>{const i=r.querySelectorAll('input');const nm=i[0]?.value,price=parseFloat(i[1]?.value)||0;if(nm&&price>0)arows+=`<tr><td>${nm}</td><td></td><td style="text-align:right">${fmt(price)}</td></tr>`;});}
+  const html=`<!DOCTYPE html><html><head><title>Bid ${bidnum}</title><style>body{font-family:Arial,sans-serif;padding:36px;color:#111;max-width:700px;margin:0 auto;}.hdr{display:flex;align-items:center;gap:18px;border-bottom:3px solid #E8640A;padding-bottom:18px;margin-bottom:20px;}.logo{background:#111;color:white;width:56px;height:56px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:bold;border-radius:2px;}h1{font-size:22px;margin:0;}.sub{font-size:12px;color:#666;margin-top:2px;}.bh{text-align:center;font-size:18px;font-weight:bold;letter-spacing:3px;margin-bottom:16px;}.meta{display:flex;justify-content:space-between;margin-bottom:24px;font-size:13px;background:#f9f9f9;padding:12px;border-radius:4px;}table{width:100%;border-collapse:collapse;margin-bottom:16px;}th{background:#111;color:white;padding:8px 12px;font-size:11px;text-align:left;}td{padding:7px 12px;border-bottom:1px solid #eee;font-size:13px;}.sh{background:#f5f5f5;font-weight:bold;font-size:11px;letter-spacing:1px;}.tr td{font-weight:bold;padding:10px 12px;}.br{background:#E8640A;color:white;}.br td{font-size:17px;font-weight:bold;padding:13px 12px;}.terms{margin-top:20px;font-size:11px;color:#888;border-top:1px solid #ddd;padding-top:12px;}.sigs{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:36px;}.sl{border-top:1px solid #999;padding-top:5px;font-size:11px;color:#666;}</style></head><body><div class="hdr"><div class="logo">T|C</div><div><h1>TIMBER CRAFT CONSTRUCTION</h1><div class="sub">ROC# 362486 · 480-960-8442</div></div></div><div class="bh">BID PROPOSAL</div><div class="meta"><div><strong>Client:</strong> ${client}<br><strong>Project:</strong> ${desc}</div><div style="text-align:right"><strong>Bid #:</strong> ${bidnum}<br><strong>Date:</strong> ${date}</div></div><table><tr><th>Description</th><th style="text-align:center">Detail</th><th style="text-align:right">Amount</th></tr>${rows?`<tr class="sh"><td colspan="3">MATERIALS</td></tr>${rows}`:''}${lrows?`<tr class="sh"><td colspan="3">LABOR</td></tr>${lrows}`:''}${arows?`<tr class="sh"><td colspan="3">ADDITIONAL</td></tr>${arows}`:''}.<tr class="tr"><td colspan="2" style="text-align:right">Total Cost</td><td style="text-align:right">${fmt(d.cost)}</td></tr><tr class="br"><td colspan="2">BID PRICE · ${d.gpm}% GPM</td><td style="text-align:right">${fmt(d.bid)}</td></tr></table><div class="terms">• 50% deposit required to begin. Balance due on completion.<br>• Bid valid 30 days from date above.</div><div class="sigs"><div><div class="sl">Authorized — Timber Craft Construction</div></div><div><div class="sl">Client Acceptance / Date</div></div></div></body></html>`;
+  const w=window.open('','_blank');w.document.write(html);w.document.close();setTimeout(()=>w.print(),500);
+}
+</script>
+</body>
+</html>
